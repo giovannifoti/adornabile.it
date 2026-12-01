@@ -27,12 +27,19 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import catalogData from "./new-catalog.json";
+import catalogImageSizes from "./catalog-image-sizes.json";
 
 const whatsappNumber = "393711883722";
 const cartStorageKey = "adornabile-cart";
 const localOrdersStorageKey = "adornabile-orders";
 const lastOrderStorageKey = "adornabile-last-order";
 const categories = ["Tutti", "Bouquet", "Bomboniere 3D", "Bomboniere in vetro", "Saponette, tart e scatoline", "Segnaposto", "Candele", "Natale"] as const;
+const imageSizes: Record<string, number[]> = catalogImageSizes;
+
+function catalogImageDimensions(src: string) {
+  const [width, height] = imageSizes[src.slice(src.lastIndexOf("/") + 1)] ?? [];
+  return { width, height };
+}
 
 type Category = (typeof categories)[number];
 type AppView = "shop" | "checkout" | "payment" | "success" | "admin";
@@ -577,7 +584,10 @@ export default function App() {
     return (
       <main id="top">
         <section className="hero" aria-label="Catalogo Adornabile">
-          <img className="hero-image" src="/assets/new-catalog/Catalogo_2026_2027/essenza-pura-01.jpg" alt="Bouquet profumato Essenza Pura" />
+          <picture>
+            <source media="(max-width: 760px)" srcSet="/assets/new-catalog/Catalogo_2026_2027/essenza-pura-01.jpg" />
+            <img className="hero-image" src="/assets/new-catalog/Catalogo_2026_2027/essenza-petit-01.jpg" alt="Bouquet in cera della collezione Adornabile" />
+          </picture>
           <div className="hero-shade" />
           <div className="hero-content">
             <p className="eyebrow">Catalogo online</p>
@@ -659,6 +669,7 @@ export default function App() {
                 <div className="product-media">
                   <img
                     src={product.images[0]}
+                    {...catalogImageDimensions(product.images[0])}
                     alt={product.title}
                     loading="lazy"
                     decoding="async"
@@ -734,7 +745,6 @@ export default function App() {
             <div className="palette-card">
               <div className="palette-preview">
                 <img src={selectedPalette.image} alt={`${selectedPalette.title} Adornabile`} />
-                <span className="palette-preview-label">{selectedPalette.label}</span>
               </div>
 
               <div className="palette-panel">
@@ -1338,6 +1348,7 @@ export default function App() {
                 <img
                   className="modal-main-image"
                   src={selectedProduct.images[selectedMediaIndex]}
+                  {...catalogImageDimensions(selectedProduct.images[selectedMediaIndex])}
                   alt={selectedProduct.title}
                 />
               )}
