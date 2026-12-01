@@ -64,8 +64,6 @@ type Product = {
   note: string;
   images: string[];
   video?: string;
-  imageFit?: "cover" | "contain";
-  imagePosition?: string;
   accent: string;
   options: ProductOption[];
 };
@@ -579,7 +577,7 @@ export default function App() {
     return (
       <main id="top">
         <section className="hero" aria-label="Catalogo Adornabile">
-          <img className="hero-image" src="/assets/catalog/essenza-pura-1.jpeg" alt="Bouquet profumato Essenza Pura" />
+          <img className="hero-image" src="/assets/new-catalog/Catalogo_2026_2027/essenza-pura-01.jpg" alt="Bouquet profumato Essenza Pura" />
           <div className="hero-shade" />
           <div className="hero-content">
             <p className="eyebrow">Catalogo online</p>
@@ -662,12 +660,13 @@ export default function App() {
                   <img
                     src={product.images[0]}
                     alt={product.title}
-                    style={{ objectFit: product.imageFit, objectPosition: product.imagePosition }}
+                    loading="lazy"
+                    decoding="async"
                   />
-                  <span className="product-category">{product.category}</span>
                 </div>
 
                 <div className="product-info">
+                  <span className="product-category">{product.category}</span>
                   <div className="product-title-row">
                     <div>
                       <h3>{product.title}</h3>
@@ -1337,10 +1336,9 @@ export default function App() {
                 </video>
               ) : (
                 <img
-                  className={selectedProduct.imageFit === "contain" ? "modal-main-image contain" : "modal-main-image"}
+                  className="modal-main-image"
                   src={selectedProduct.images[selectedMediaIndex]}
                   alt={selectedProduct.title}
-                  style={{ objectPosition: selectedProduct.imagePosition }}
                 />
               )}
               {selectedProduct.images.length + (selectedProduct.video ? 1 : 0) > 1 && (
@@ -1368,7 +1366,7 @@ export default function App() {
                   )}
                 </div>
               )}
-              {selectedProduct.category === "Bouquet" && <p>Ogni bouquet è un pezzo unico, composto a mano. Le foto sono esemplificative: i fiori e i piccoli dettagli possono variare, mantenendo lo stile del modello e la palette scelta.</p>}
+              {selectedProduct.category === "Bouquet" && <p className="gallery-caption">Ogni bouquet è un pezzo unico, composto a mano. Le foto sono esemplificative: i fiori e i piccoli dettagli possono variare, mantenendo lo stile del modello e la palette scelta.</p>}
             </div>
 
             <div className="product-modal-content">
