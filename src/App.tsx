@@ -26,13 +26,13 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
+import catalogData from "./new-catalog.json";
 
 const whatsappNumber = "393711883722";
-const freeShippingThresholdCents = 8000;
 const cartStorageKey = "adornabile-cart";
 const localOrdersStorageKey = "adornabile-orders";
 const lastOrderStorageKey = "adornabile-last-order";
-const categories = ["Tutti", "Bouquet", "Personalizzati"] as const;
+const categories = ["Tutti", "Bouquet", "Bomboniere 3D", "Bomboniere in vetro", "Saponette, tart e scatoline", "Segnaposto", "Candele", "Natale"] as const;
 
 type Category = (typeof categories)[number];
 type AppView = "shop" | "checkout" | "payment" | "success" | "admin";
@@ -71,9 +71,14 @@ type Product = {
 };
 
 type CartItem = {
+  id: string;
   productId: string;
   optionId: string;
   quantity: number;
+  palette: string;
+  premiumPackaging: boolean;
+  dedicationType: string;
+  dedication: string;
 };
 
 type CartLine = CartItem & {
@@ -95,6 +100,9 @@ type CheckoutForm = {
   dedication: string;
   topperTheme: string;
   premiumPackaging: boolean;
+  dedicationType: string;
+  deliveryMethod: string;
+  palette: string;
 };
 
 type OrderItem = {
@@ -105,6 +113,10 @@ type OrderItem = {
   unitPriceCents: number;
   quantity: number;
   lineTotalCents: number;
+  palette?: string;
+  premiumPackaging?: boolean;
+  dedicationType?: string;
+  dedication?: string;
 };
 
 type OrderRecord = {
@@ -140,6 +152,9 @@ const emptyCheckoutForm: CheckoutForm = {
   dedication: "",
   topperTheme: "",
   premiumPackaging: false,
+  dedicationType: "nessuna",
+  deliveryMethod: "spedizione",
+  palette: "neutra",
 };
 
 const paletteOptions: PaletteOption[] = [
@@ -177,92 +192,32 @@ const paletteOptions: PaletteOption[] = [
   },
 ];
 
-const productOrderOptions = [
-  "Spedizione gratuita da 80€",
-  "Aggiungi confezione premium (scatola rigida con nastro)",
-  "Aggiungi dedica personalizzata",
-  "Aggiungi topper a tema",
-];
+const bioParagraphs: string[] = ["Adornabile nasce dal desiderio di dare valore al gesto di regalare, attraverso creazioni in cera profumata pensate per emozionare, decorare e restare nel tempo. Ogni creazione racconta una persona, un momento, un ricordo. Perché credo che le cose più belle siano quelle scelte con cura e capaci di continuare a parlare di noi anche dopo un’occasione speciale.","Sono Valeria e dietro ogni creazione Adornabile ci sono le mie mani. Scelgo colori, forme e fragranze, realizzo ogni elemento in cera e compongo ogni dettaglio cercando il giusto equilibrio tra eleganza e personalizzazione. Ogni progetto può essere adattato nella palette e nei dettagli per trasformarsi in qualcosa che parli davvero di chi lo sceglie o di chi lo riceverà. Dai bouquet alle bomboniere, il mio obiettivo rimane lo stesso: creare qualcosa di bello da regalare, ma soprattutto da conservare.","Valeria · Adornabile Handmade · Reggio Calabria"];
+const faqItems: {question: string; answer: string}[] = [{"question":"Come posso ordinare un bouquet?","answer":"Puoi acquistarlo direttamente dal sito, scegliendo tra le opzioni della scheda. Prevedo 5 giorni lavorativi per prepararlo. Se hai una data vicina, puoi scrivermi su WhatsApp per sapere se ho un bouquet già pronto."},{"question":"Il bouquet sarà identico a quello in foto?","answer":"Ogni bouquet è un pezzo unico, composto a mano. Le foto sono esemplificative: alcuni fiori e piccoli dettagli possono cambiare, mantenendo lo stile del modello e la palette scelta."},{"question":"Posso personalizzare la palette o richiedere un modello diverso?","answer":"Sì, puoi scrivermi su WhatsApp per una palette diversa o per un modello su misura. Possiamo definire anche nastri e dettagli in base al regalo o all’evento. Per le bomboniere concordiamo sempre la personalizzazione e la conferma dell’ordine su WhatsApp."},{"question":"Quanto tempo prima devo ordinare le bomboniere?","answer":"Ti consiglio di scrivermi almeno 3 mesi prima dell’evento. La realizzazione richiede almeno 20 giorni lavorativi. Prima di confermare l’ordine, indicami su WhatsApp modello, quantità e data dell’evento, così posso confermarti i tempi."},{"question":"Come conservo un bouquet in cera?","answer":"Tienilo lontano dalle fonti di calore e dalla luce diretta del sole. Trovi anche il cartoncino con i consigli d’uso nella confezione."},{"question":"Quanto dura il profumo del bouquet?","answer":"La fragranza si attenua naturalmente nel tempo. Tenere il bouquet ogni tanto in uno spazio chiuso può aiutarti a percepirne il profumo più intensamente."},{"question":"Cosa include la confezione di un bouquet? Posso aggiungere una dedica?","answer":"L’imballaggio protettivo e il cartoncino con i consigli d’uso sono inclusi. La confezione Premium, con scatola rigida, costa 5 €. Puoi aggiungere una dedica in vinile sulla scatola a 5 € oppure su cartoncino rigido stampato a 3 €."},{"question":"Cosa include la confezione delle bomboniere?","answer":"Puoi scegliere la scatola Avorio o la scatola Rustica in carta kraft. La confezione è inclusa e comprende tag personalizzato, nastro di raso e tre confetti. Puoi aggiungere fiori decorativi a 0,30 € al pezzo o il nastro in chiffon a 0,50 € al pezzo."},{"question":"Quanto costa la spedizione?","answer":"La spedizione di uno o due bouquet costa 9 €, anche con la confezione Premium. Per tre bouquet costa 15 €. Per più di tre bouquet, scrivimi su WhatsApp per concordare il costo. Per le bomboniere, la spedizione viene comunicata nel preventivo."},{"question":"Posso ritirare il mio ordine a Reggio Calabria?","answer":"Sì, puoi ritirarlo a mano a Reggio Calabria dal lunedì al venerdì, in mattinata. Scrivimi su WhatsApp per concordare l’orario."}];
 
-const products: Product[] = [
-  {
-    id: "essenza-pura",
-    title: "Essenza Pura",
-    category: "Bouquet",
-    price: "Media 40€ • Grande 70€",
-    description:
-      "Bouquet profumato artigianale dalla forma compatta e decorativa, realizzato con fiori in cera profumata e dettagli floreali coordinati.",
-    detail:
-      "Una composizione compatta e scenografica che porta la delicatezza di un bouquet negli ambienti, unendo profumo e decorazione in un oggetto da conservare.",
-    benefits: ["Fiori in cera profumata", "Due dimensioni disponibili", "Palette coordinabile"],
-    variants: "Colori: neutro, salvia, azzurro, rosa.",
-    note: "Disponibile in due dimensioni.",
-    images: [
-      "/assets/catalog/essenza-pura-1.jpeg",
-      "/assets/catalog/essenza-pura-2.jpeg",
-      "/assets/catalog/essenza-pura-3.jpeg",
-      "/assets/catalog/essenza-pura-media-azzurra.jpeg",
-    ],
-    accent: "#9cac8a",
-    options: [
-      { id: "media", label: "Media", priceCents: 4000 },
-      { id: "grande", label: "Grande", priceCents: 7000 },
-    ],
-  },
-  {
-    id: "essenza",
-    title: "Essenza",
-    category: "Bouquet",
-    price: "40€",
-    description:
-      "Bouquet profumato artigianale ispirato alla forma di un vero mazzo di fiori, con sviluppo verticale e composizione floreale elegante.",
-    detail:
-      "La forma slanciata richiama un bouquet appena composto e crea un punto focale elegante per un regalo, una cerimonia o un angolo speciale della casa.",
-    benefits: ["Effetto bouquet realistico", "Composizione verticale", "Quattro palette disponibili"],
-    variants: "Colori: neutro, salvia, azzurro, rosa.",
-    note: "Unica dimensione.",
-    images: ["/assets/catalog/palette-rosa.jpeg", "/assets/catalog/essenza-palette-salvia.jpeg", "/assets/catalog/essenza.jpeg"],
-    imageFit: "contain",
-    accent: "#e58ba2",
-    options: [{ id: "unica", label: "Unica", priceCents: 4000 }],
-  },
-  {
-    id: "essenza-petit",
-    title: "Essenza Petit",
-    category: "Bouquet",
-    price: "25€",
-    description: "Il bouquet in miniatura della collezione.",
-    detail:
-      "Un piccolo bouquet in cera profumata realizzato a mano, pensato per custodire tutta la bellezza di una composizione floreale in un formato delicato e versatile. Perfetto come dono, come ricordo di un evento o come dettaglio decorativo, nasce per portare eleganza e armonia anche nei gesti più semplici.",
-    benefits: ["Formato miniatura", "Realizzato a mano", "Palette della collezione"],
-    variants: "Disponibile nelle palette della collezione.",
-    note: "Richiedi un preventivo personalizzato se lo desideri come bouquet bomboniera.",
-    images: ["/assets/catalog/essenza-petit.jpeg"],
-    imageFit: "contain",
-    imagePosition: "center center",
-    accent: "#9baa91",
-    options: [{ id: "unica", label: "Unica", priceCents: 2500 }],
-  },
-  {
-    id: "lettera-floreale",
-    title: "Lettera Floreale",
-    category: "Personalizzati",
-    price: "Piccola 15€ • Grande 40€",
-    description: "Iniziale decorativa personalizzata con fiori in cera profumata e dettagli floreali coordinati.",
-    detail:
-      "Un'iniziale costruita su misura che racconta una persona o un'occasione attraverso fiori profumati, colori scelti e una forma da conservare nel tempo.",
-    benefits: ["Iniziale su misura", "Fiori profumati in cera", "Due dimensioni disponibili"],
-    variants: "Lettera, formato piccolo o grande e palette personalizzabili.",
-    note: "Disponibile nei formati piccolo e grande.",
-    images: ["/assets/catalog/lettera-floreale.jpeg"],
-    video: "/assets/catalog/lettera-floreale-grande.mp4",
-    accent: "#318498",
-    options: [
-      { id: "piccola", label: "Piccola", priceCents: 1500 },
-      { id: "grande", label: "Grande", priceCents: 4000 },
-    ],
-  },
-];
+const products: Product[] = catalogData.slice(0, 25).map((entry, index) => {
+  const category: Product["category"] = index < 5 ? "Bouquet" : index < 8 ? "Bomboniere 3D" : index < 16 ? "Bomboniere in vetro" : index < 21 ? "Saponette, tart e scatoline" : index < 23 ? "Segnaposto" : "Candele";
+  const slug = entry.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
+  const id = slug === "essenza-iniziale" ? "lettera-floreale" : slug;
+  const options = id === "essenza-pura" ? [{ id: "media", label: "Media", priceCents: 4000 }, { id: "grande", label: "Grande", priceCents: 7000 }] : [{ id: "unica", label: "Unica", priceCents: id === "essenza" ? 4000 : id === "essenza-petit" ? 2500 : id === "lettera-floreale" ? 3500 : 0 }];
+  return { id, title: entry.name, category, price: entry.price, description: entry.description, detail: entry.title, benefits: ["Realizzato a mano", ...(category === "Bouquet" ? ["Cera profumata"] : ["Personalizzabile"])], variants: entry.colors || "Palette neutra, salvia, azzurra e rosa.", note: entry.price, images: entry.images, accent: "#9baa91", options };
+});
+
+const isDirectPurchase = (product: Product) => ["essenza", "essenza-pura", "essenza-petit", "lettera-floreale"].includes(product.id);
+const isBomboniera = (product: Product) => product.id === "essenza-petit" || product.category.startsWith("Bomboniere") || product.category === "Saponette, tart e scatoline";
+function productSafetyNotice(product: Product): string | null {
+  if (["essenza", "essenza-pura", "essenza-petit"].includes(product.id)) {
+    return "Composizione decorativa con fiori in cera. Non accendere né sciogliere. Tenere lontano da fiamme, termosifoni e altre fonti di calore. Evitare il sole diretto per preservare la forma dei fiori. Tenere fuori dalla portata di bambini e animali domestici.";
+  }
+  if (product.category === "Candele" || product.category === "Bomboniere in vetro") {
+    return "Per le candele con stoppino: rimuovere la confezione prima dell’accensione. Posizionare la candela su una superficie stabile e resistente al calore, lontano da correnti d’aria e materiali infiammabili. Non lasciare mai la candela accesa incustodita. Tenere lontano da bambini e animali domestici. Spegnere prima di lasciare la stanza.";
+  }
+  if (product.id.startsWith("saponetta-")) {
+    return "Solo per uso decorativo. Non ingerire. Tenere fuori dalla portata di bambini e animali domestici.";
+  }
+  return null;
+}
+const whatsappMessage = (message: string) => `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 
 function createWhatsAppLink(product?: Product, order?: OrderRecord) {
   const message = order
@@ -352,10 +307,8 @@ function buildCartLines(cartItems: CartItem[]): CartLine[] {
   });
 }
 
-function getShippingNote(subtotalCents: number) {
-  return subtotalCents >= freeShippingThresholdCents
-    ? "Spedizione gratuita applicata"
-    : "Spedizione da confermare dopo l'ordine";
+function getShippingNote(count: number) {
+  return count > 3 ? "Da concordare su WhatsApp" : count === 3 ? "15 €" : "9 €";
 }
 
 function buildOrderItems(cartItems: CartItem[]): OrderItem[] {
@@ -384,7 +337,7 @@ function createLocalOrder(cartItems: CartItem[], customer: CheckoutForm): OrderR
     totalCents: subtotalCents,
     status: "Ordine salvato - pagamento da configurare",
     paymentProvider: "Pagamento locale",
-    shippingNote: getShippingNote(subtotalCents),
+    shippingNote: getShippingNote(orderItems.reduce((sum, item) => sum + item.quantity, 0)),
   };
 }
 
@@ -411,7 +364,7 @@ export default function App() {
   const [selectedOptionId, setSelectedOptionId] = useState<string>("");
   const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
   const [selectedPaletteId, setSelectedPaletteId] = useState(paletteOptions[0].id);
-  const [cartItems, setCartItems] = useState<CartItem[]>(() => readJsonStorage<CartItem[]>(cartStorageKey, []));
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => readJsonStorage<CartItem[]>(cartStorageKey, []).map((item) => ({ ...item, id: item.id || crypto.randomUUID(), palette: item.palette || "neutra", premiumPackaging: item.premiumPackaging ?? false, dedicationType: item.dedicationType || "nessuna", dedication: item.dedication || "" })));
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [checkoutForm, setCheckoutForm] = useState<CheckoutForm>(emptyCheckoutForm);
   const [checkoutError, setCheckoutError] = useState("");
@@ -431,12 +384,14 @@ export default function App() {
     [cartLines],
   );
   const cartCount = useMemo(() => cartLines.reduce((total, line) => total + line.quantity, 0), [cartLines]);
+  const shippingCents = checkoutForm.deliveryMethod === "ritiro" ? 0 : cartCount === 3 ? 1500 : 900;
+  const extrasCents = cartLines.reduce((sum, line) => sum + line.quantity * ((line.premiumPackaging ? 500 : 0) + (line.dedicationType === "vinile" ? 500 : line.dedicationType === "cartoncino" ? 300 : 0)), 0);
 
   const filteredProducts = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
 
     return products.filter((product) => {
-      const matchesCategory = activeCategory === "Tutti" || product.category === activeCategory;
+      const matchesCategory = activeCategory === "Tutti" || product.category === activeCategory || (activeCategory === "Bomboniere 3D" && product.id === "essenza-petit");
       const searchable = [
         product.title,
         product.category,
@@ -515,31 +470,20 @@ export default function App() {
   function openProduct(product: Product) {
     setSelectedMediaIndex(0);
     setSelectedOptionId(product.options[0].id);
+    setCheckoutForm((form) => ({ ...form, palette: "neutra", premiumPackaging: false, dedicationType: "nessuna", dedication: "" }));
     setSelectedProduct(product);
   }
 
   function addToCart(product: Product, optionId: string, quantity = 1) {
-    setCartItems((items) => {
-      const itemExists = items.some((item) => item.productId === product.id && item.optionId === optionId);
-
-      if (itemExists) {
-        return items.map((item) =>
-          item.productId === product.id && item.optionId === optionId
-            ? { ...item, quantity: Math.min(99, item.quantity + quantity) }
-            : item,
-        );
-      }
-
-      return [...items, { productId: product.id, optionId, quantity }];
-    });
+    setCartItems((items) => [...items, { id: crypto.randomUUID(), productId: product.id, optionId, quantity, palette: checkoutForm.palette, premiumPackaging: checkoutForm.premiumPackaging, dedicationType: checkoutForm.dedicationType, dedication: checkoutForm.dedication }]);
     setIsCartOpen(true);
   }
 
-  function changeCartQuantity(productId: string, optionId: string, delta: number) {
+  function changeCartQuantity(id: string, delta: number) {
     setCartItems((items) =>
       items
         .map((item) =>
-          item.productId === productId && item.optionId === optionId
+          item.id === id
             ? { ...item, quantity: Math.max(1, Math.min(99, item.quantity + delta)) }
             : item,
         )
@@ -547,8 +491,8 @@ export default function App() {
     );
   }
 
-  function removeCartItem(productId: string, optionId: string) {
-    setCartItems((items) => items.filter((item) => item.productId !== productId || item.optionId !== optionId));
+  function removeCartItem(id: string) {
+    setCartItems((items) => items.filter((item) => item.id !== id));
   }
 
   function updateCheckoutField<Key extends keyof CheckoutForm>(key: Key, value: CheckoutForm[Key]) {
@@ -563,8 +507,8 @@ export default function App() {
     setIsSubmittingCheckout(true);
 
     const payload = {
-      items: cartItems,
-      customer: checkoutForm,
+      items: cartLines.map((line) => ({ productId: line.product.id, optionId: line.option.id, quantity: line.quantity, palette: line.palette, premiumPackaging: line.premiumPackaging, dedicationType: line.dedicationType, dedication: line.dedication })),
+      customer: { ...checkoutForm, palette: "", premiumPackaging: false, dedicationType: "nessuna", dedication: "" },
     };
 
     try {
@@ -579,6 +523,7 @@ export default function App() {
       }
 
       const data = (await response.json()) as CheckoutResponse;
+      if (!data.configured || !data.checkoutUrl.startsWith("https://")) throw new Error("Pagamento non disponibile");
       saveOrderLocally(data.order);
       setCurrentOrder(data.order);
       setCartItems([]);
@@ -590,13 +535,7 @@ export default function App() {
         window.location.href = data.checkoutUrl;
       }
     } catch {
-      const localOrder = createLocalOrder(cartItems, checkoutForm);
-      saveOrderLocally(localOrder);
-      setCurrentOrder(localOrder);
-      setCartItems([]);
-      setIsCartOpen(false);
-      setCheckoutError("");
-      navigateTo("payment");
+      setCheckoutError("Pagamento non disponibile. Riprova o contattaci su WhatsApp; il carrello è stato conservato.");
     } finally {
       setIsSubmittingCheckout(false);
     }
@@ -713,6 +652,9 @@ export default function App() {
             </div>
           </div>
 
+          {activeCategory.startsWith("Bomboniere") || activeCategory === "Saponette, tart e scatoline" ? <p>Per le bomboniere servono almeno 20 giorni lavorativi. Scrivimi almeno 3 mesi prima dell'evento per concordare ordine e spedizione.</p> : null}
+          {activeCategory === "Natale" && <div><p>Scopri la collezione di Natale nel catalogo Adornabile. Per disponibilità e foto dei pezzi pronti, scrivimi su WhatsApp.</p><a className="primary-link" href={whatsappMessage("Ciao, vorrei ricevere il catalogo di Natale.")} target="_blank" rel="noreferrer">Richiedi il catalogo di Natale su WhatsApp</a></div>}
+
           <div className="catalog-grid">
             {filteredProducts.map((product) => (
               <article className="product-card" key={product.id}>
@@ -723,10 +665,6 @@ export default function App() {
                     style={{ objectFit: product.imageFit, objectPosition: product.imagePosition }}
                   />
                   <span className="product-category">{product.category}</span>
-                  <span className="product-availability">
-                    <Clock size={14} aria-hidden="true" />
-                    Pochi pezzi disponibili
-                  </span>
                 </div>
 
                 <div className="product-info">
@@ -759,21 +697,21 @@ export default function App() {
                       <Eye size={18} aria-hidden="true" />
                       Scopri
                     </button>
-                    <button
+                    {isDirectPurchase(product) && activeCategory !== "Bomboniere 3D" ? <button
                       className="order-link"
                       type="button"
-                      onClick={() => addToCart(product, product.options[0].id)}
+                      onClick={() => openProduct(product)}
                     >
                       <ShoppingBag size={18} aria-hidden="true" />
-                      Aggiungi
-                    </button>
+                      Personalizza
+                    </button> : <a className="order-link" href={createWhatsAppLink(product)} target="_blank" rel="noreferrer">Scrivimi su WhatsApp</a>}
                   </div>
                 </div>
               </article>
             ))}
           </div>
 
-          {filteredProducts.length === 0 && (
+          {filteredProducts.length === 0 && activeCategory !== "Natale" && (
             <div className="empty-state">
               <Sparkles size={24} aria-hidden="true" />
               <p>Nessun prodotto trovato con questi filtri.</p>
@@ -834,32 +772,23 @@ export default function App() {
               Le linee del catalogo includono bouquet e creazioni personalizzate. La palette può essere
               costruita su toni neutri, salvia, azzurro o rosa, con dettagli botanici coordinati.
             </p>
-            <div className="atelier-stats" aria-label="Dettagli catalogo">
-              <span>
-                <strong>{products.length}</strong>
-                prodotti in catalogo
-              </span>
-              <span>
-                <strong>4</strong>
-                palette base
-              </span>
-              <span>
-                <strong>{cartCount}</strong>
-                nel carrello
-              </span>
-            </div>
+            <p>Hai in mente una palette diversa o un modello su misura? Scrivimi su WhatsApp e raccontami cosa desideri per il tuo regalo o il tuo evento.</p>
+            <a className="modal-whatsapp-link" href="https://wa.me/393711883722" target="_blank" rel="noreferrer">Richiedi una personalizzazione su WhatsApp</a>
           </div>
         </section>
 
+        <section className="catalog-section" id="chi-sono"><div className="section-heading"><div><p className="eyebrow">La storia</p><h2>Chi sono</h2></div><div>{bioParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div></div></section>
+        <section className="catalog-section" id="faq"><div className="section-heading"><div><p className="eyebrow">Informazioni</p><h2>Domande frequenti</h2></div></div>{faqItems.map((item) => <details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}</section>
         <section className="order-section" id="ordini">
           <img src="/assets/catalog/essenza-pura-3.jpeg" alt="Bouquet profumato Essenza Pura" />
           <div>
             <p className="eyebrow">Checkout</p>
             <h2>Dati di spedizione raccolti prima del pagamento.</h2>
             <p>
-              Ogni ordine include riepilogo prodotti, contatti, indirizzo e richieste speciali. Gli ordini
-              restano consultabili dall'area admin.
+              Scegli il bouquet e le opzioni nella scheda e acquista direttamente dal sito. La preparazione richiede 5 giorni lavorativi.
             </p>
+            <p>Per le bomboniere scrivimi prima su WhatsApp indicando modello, quantità e data dell'evento. Servono almeno 20 giorni lavorativi; ti consiglio di contattarmi almeno 3 mesi prima.</p>
+            <p><a href={whatsappMessage("Ciao, quali bouquet sono disponibili in pronta consegna?")} target="_blank" rel="noreferrer">Chiedi quali bouquet sono in pronta consegna</a></p>
             <button className="primary-link" type="button" onClick={() => setIsCartOpen(true)}>
               <ShoppingCart size={19} aria-hidden="true" />
               Vai al carrello
@@ -926,7 +855,14 @@ export default function App() {
 
                 <div className="form-section">
                   <h2>Spedizione</h2>
-                  <div className="form-grid">
+                  <label>Modalità di consegna
+                    <select value={checkoutForm.deliveryMethod} onChange={(event) => updateCheckoutField("deliveryMethod", event.target.value)}>
+                      <option value="spedizione">Spedizione</option>
+                      <option value="ritiro">Ritiro a Reggio Calabria, lunedì-venerdì mattina</option>
+                    </select>
+                  </label>
+                  {checkoutForm.deliveryMethod === "ritiro" && <p>Contattami su WhatsApp per concordare l'orario.</p>}
+                  {checkoutForm.deliveryMethod === "spedizione" && <div className="form-grid">
                     <label className="span-2">
                       Indirizzo
                       <input
@@ -972,7 +908,7 @@ export default function App() {
                         autoComplete="country-name"
                       />
                     </label>
-                  </div>
+                  </div>}
                   <label>
                     Note per consegna o disponibilità
                     <textarea
@@ -984,25 +920,9 @@ export default function App() {
                 </div>
 
                 <div className="form-section">
-                  <h2>Extra</h2>
-                  <label className="checkbox-field">
-                    <input
-                      type="checkbox"
-                      checked={checkoutForm.premiumPackaging}
-                      onChange={(event) => updateCheckoutField("premiumPackaging", event.target.checked)}
-                    />
-                    <span>Confezione premium con scatola rigida e nastro</span>
-                  </label>
+                  <h2>Richieste aggiuntive</h2>
                   <label>
-                    Dedica personalizzata
-                    <textarea
-                      value={checkoutForm.dedication}
-                      onChange={(event) => updateCheckoutField("dedication", event.target.value)}
-                      rows={3}
-                    />
-                  </label>
-                  <label>
-                    Topper a tema
+                    Topper a tema (richiesta da concordare)
                     <input
                       value={checkoutForm.topperTheme}
                       onChange={(event) => updateCheckoutField("topperTheme", event.target.value)}
@@ -1013,7 +933,9 @@ export default function App() {
 
                 {checkoutError && <p className="form-error">{checkoutError}</p>}
 
-                <button className="checkout-button" type="submit" disabled={isSubmittingCheckout}>
+                {cartCount > 3 && <p>Per più di tre bouquet la spedizione va concordata su WhatsApp prima della conferma.</p>}
+                {cartCount > 3 && <a className="modal-whatsapp-link" href={whatsappMessage("Ciao, vorrei concordare un ordine di più di tre bouquet e il costo della spedizione.")} target="_blank" rel="noreferrer">Concorda l'ordine su WhatsApp</a>}
+                <button className="checkout-button" type="submit" disabled={isSubmittingCheckout || cartCount > 3}>
                   <CreditCard size={19} aria-hidden="true" />
                   {isSubmittingCheckout ? "Preparazione pagamento..." : "Vai al pagamento"}
                 </button>
@@ -1023,13 +945,14 @@ export default function App() {
                 <h2>Riepilogo</h2>
                 <div className="summary-items">
                   {cartLines.map((line) => (
-                    <div className="summary-item" key={`${line.product.id}-${line.option.id}`}>
+                    <div className="summary-item" key={line.id}>
                       <img src={line.product.images[0]} alt="" />
                       <div>
                         <strong>{line.product.title}</strong>
                         <span>
                           {line.option.label} • Quantità {line.quantity}
                         </span>
+                        <span>Palette {line.palette}{line.premiumPackaging ? " · Confezione Premium" : ""}{line.dedicationType !== "nessuna" ? ` · Dedica ${line.dedicationType}: ${line.dedication}` : ""}</span>
                       </div>
                       <b>{formatCurrency(line.lineTotalCents)}</b>
                     </div>
@@ -1040,10 +963,11 @@ export default function App() {
                     Subtotale <strong>{formatCurrency(cartSubtotalCents)}</strong>
                   </span>
                   <span>
-                    Spedizione <strong>{getShippingNote(cartSubtotalCents)}</strong>
+                    Spedizione <strong>{checkoutForm.deliveryMethod === "ritiro" ? "Ritiro a mano" : getShippingNote(cartCount)}</strong>
                   </span>
+                  <span>Extra <strong>{formatCurrency(extrasCents)}</strong></span>
                   <span className="grand-total">
-                    Totale prodotti <strong>{formatCurrency(cartSubtotalCents)}</strong>
+                    Totale <strong>{cartCount > 3 ? "Da concordare" : formatCurrency(cartSubtotalCents + shippingCents + extrasCents)}</strong>
                   </span>
                 </div>
               </aside>
@@ -1226,10 +1150,10 @@ export default function App() {
                   </div>
 
                   <div className="order-lines">
-                    {order.items.map((item) => (
-                      <span key={`${order.id}-${item.productId}-${item.optionId}`}>
+                    {order.items.map((item, index) => (
+                      <span key={`${order.id}-${index}`}>
                         {item.productTitle} • {item.optionLabel} • x{item.quantity} •{" "}
-                        {formatCurrency(item.lineTotalCents)}
+                        {formatCurrency(item.lineTotalCents)}{item.palette ? ` · Palette ${item.palette}` : ""}{item.premiumPackaging ? " · Confezione Premium" : ""}{item.dedicationType && item.dedicationType !== "nessuna" ? ` · Dedica ${item.dedicationType}: ${item.dedication}` : ""}
                       </span>
                     ))}
                   </div>
@@ -1242,6 +1166,7 @@ export default function App() {
                       {order.customer.deliveryNotes && <span>Note: {order.customer.deliveryNotes}</span>}
                     </div>
                   )}
+                  {order.customer.palette && <p>Palette: {order.customer.palette}</p>}
                 </article>
               ))}
             </div>
@@ -1259,7 +1184,7 @@ export default function App() {
   return (
     <>
       <div className="announcement-bar">
-        <span>Spedizione gratuita da 80€</span>
+        <span>Creazioni artigianali in cera profumata</span>
       </div>
 
       <header className="site-header">
@@ -1276,6 +1201,8 @@ export default function App() {
           <a href="#palette">Palette</a>
           <a href="#atelier">Personalizzazioni</a>
           <a href="#ordini">Ordini</a>
+          <a href="#chi-sono">Chi sono</a>
+          <a href="#faq">FAQ</a>
         </nav>
 
         <button className="header-order cart-button" type="button" onClick={() => setIsCartOpen(true)}>
@@ -1292,8 +1219,8 @@ export default function App() {
       {view === "admin" && renderAdmin()}
 
       <footer className="footer">
-        <strong>Adornabile Handmade</strong>
-        <span>Catalogo online di prodotti artigianali profumati.</span>
+        <strong>Adornabile di Foti Maria Valeria · P. IVA IT03380100804 · REA RC-227927</strong>
+        <span>Via Quarnaro I Tratto 5, 89135 Reggio Calabria · <a href="mailto:valeriafo@yahoo.it">valeriafo@yahoo.it</a></span>
         <a href={createWhatsAppLink()} target="_blank" rel="noreferrer">
           <Gift size={18} aria-hidden="true" />
           Richiedi informazioni
@@ -1317,24 +1244,25 @@ export default function App() {
               <>
                 <div className="cart-items">
                   {cartLines.map((line) => (
-                    <article className="cart-item" key={`${line.product.id}-${line.option.id}`}>
+                    <article className="cart-item" key={line.id}>
                       <img src={line.product.images[0]} alt="" />
                       <div>
                         <h3>{line.product.title}</h3>
                         <p>{line.option.label}</p>
+                        <p>Palette {line.palette}{line.premiumPackaging ? " · Premium" : ""}{line.dedicationType !== "nessuna" ? ` · Dedica ${line.dedicationType}` : ""}</p>
                         <strong>{formatCurrency(line.lineTotalCents)}</strong>
                         <div className="quantity-control">
-                          <button type="button" onClick={() => changeCartQuantity(line.product.id, line.option.id, -1)}>
+                          <button type="button" onClick={() => changeCartQuantity(line.id, -1)}>
                             <Minus size={15} aria-hidden="true" />
                           </button>
                           <span>{line.quantity}</span>
-                          <button type="button" onClick={() => changeCartQuantity(line.product.id, line.option.id, 1)}>
+                          <button type="button" onClick={() => changeCartQuantity(line.id, 1)}>
                             <Plus size={15} aria-hidden="true" />
                           </button>
                           <button
                             className="remove-item"
                             type="button"
-                            onClick={() => removeCartItem(line.product.id, line.option.id)}
+                            onClick={() => removeCartItem(line.id)}
                             aria-label={`Rimuovi ${line.product.title}`}
                             title="Rimuovi"
                           >
@@ -1352,8 +1280,9 @@ export default function App() {
                   </span>
                   <span>
                     <Truck size={17} aria-hidden="true" />
-                    {getShippingNote(cartSubtotalCents)}
+                    {getShippingNote(cartCount)}
                   </span>
+                  {cartCount > 3 && <a href={whatsappMessage("Ciao, vorrei concordare un ordine di più di tre bouquet e il costo della spedizione.")} target="_blank" rel="noreferrer">Concorda l'ordine su WhatsApp</a>}
                   <button
                     className="checkout-button"
                     type="button"
@@ -1439,12 +1368,14 @@ export default function App() {
                   )}
                 </div>
               )}
+              {selectedProduct.category === "Bouquet" && <p>Ogni bouquet è un pezzo unico, composto a mano. Le foto sono esemplificative: i fiori e i piccoli dettagli possono variare, mantenendo lo stile del modello e la palette scelta.</p>}
             </div>
 
             <div className="product-modal-content">
               <p className="modal-kicker">{selectedProduct.category} • Creazione artigianale profumata</p>
               <h2 id={`product-modal-${selectedProduct.id}`}>{selectedProduct.title}</h2>
               <p className="modal-intro">{selectedProduct.description}</p>
+              {productSafetyNotice(selectedProduct) && <section aria-label="Avvertenze di sicurezza"><strong>Avvertenze di sicurezza</strong><p>{productSafetyNotice(selectedProduct)}</p></section>}
 
               <ul className="modal-benefits" aria-label={`Punti di forza di ${selectedProduct.title}`}>
                 {selectedProduct.benefits.map((benefit) => (
@@ -1458,15 +1389,9 @@ export default function App() {
               <div className="modal-purchase-info">
                 <div>
                   <span>Prezzo</span>
-                  <strong>{formatCurrency(selectedOption.priceCents)}</strong>
+                  <strong>{isDirectPurchase(selectedProduct) ? formatCurrency(selectedOption.priceCents) : selectedProduct.price}</strong>
                 </div>
-                <div>
-                  <span>Disponibilità</span>
-                  <strong>
-                    <Clock size={17} aria-hidden="true" />
-                    Pochi pezzi disponibili
-                  </strong>
-                </div>
+                {selectedProduct.category === "Bouquet" && <div><span>Preparazione</span><strong>5 giorni lavorativi</strong></div>}
               </div>
 
               {selectedProduct.options.length > 1 && (
@@ -1488,21 +1413,20 @@ export default function App() {
                 </div>
               )}
 
-              <div className="modal-addons" aria-label="Servizi aggiuntivi disponibili">
-                <span>Extra disponibili</span>
-                <ul>
-                  {productOrderOptions.map((option) => (
-                    <li key={option}>
-                      <Check size={16} aria-hidden="true" />
-                      {option}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              {selectedProduct.category === "Bouquet" && <p>Imballaggio standard incluso. Confezione Premium 5 €; dedica su cartoncino 3 € o in vinile 5 €.</p>}
+              {isDirectPurchase(selectedProduct) && activeCategory !== "Bomboniere 3D" && <div className="modal-addons">
+                <label>Palette <select value={checkoutForm.palette} onChange={(event) => updateCheckoutField("palette", event.target.value)}><option value="neutra">Neutra</option><option value="rosa">Rosa</option><option value="salvia">Verde salvia</option><option value="azzurra">Azzurra</option></select></label>
+                <label><input type="checkbox" checked={checkoutForm.premiumPackaging} onChange={(event) => updateCheckoutField("premiumPackaging", event.target.checked)} /> Confezione Premium: 5 €</label>
+                <label>Dedica <select value={checkoutForm.dedicationType} onChange={(event) => updateCheckoutField("dedicationType", event.target.value)}><option value="nessuna">Nessuna</option><option value="cartoncino">Cartoncino: 3 €</option><option value="vinile">Vinile: 5 €</option></select></label>
+                {checkoutForm.dedicationType !== "nessuna" && <label>Testo della dedica <textarea value={checkoutForm.dedication} maxLength={600} onChange={(event) => updateCheckoutField("dedication", event.target.value)} /></label>}
+              </div>}
+              {isBomboniera(selectedProduct) && <p>Per le bomboniere servono almeno 20 giorni lavorativi. Contattami almeno 3 mesi prima dell'evento per concordare dettagli e spedizione.</p>}
+              {(selectedProduct.id === "essenza-petit" || selectedProduct.category.startsWith("Bomboniere")) && <p>Confezione Avorio o Rustica inclusa con tag, nastro di raso e tre confetti. Fiori decorativi +0,30 € al pezzo; nastro in chiffon +0,50 € al pezzo.</p>}
 
-              <button
+              {isDirectPurchase(selectedProduct) && activeCategory !== "Bomboniere 3D" && <button
                 className="modal-order-link"
                 type="button"
+                disabled={checkoutForm.dedicationType !== "nessuna" && !checkoutForm.dedication.trim()}
                 onClick={() => {
                   addToCart(selectedProduct, selectedOption.id);
                   setSelectedProduct(null);
@@ -1510,7 +1434,9 @@ export default function App() {
               >
                 <ShoppingCart size={20} aria-hidden="true" />
                 Aggiungi al carrello
-              </button>
+              </button>}
+
+              {isBomboniera(selectedProduct) && <a className="modal-whatsapp-link" href={createWhatsAppLink(selectedProduct)} target="_blank" rel="noreferrer">Scrivimi su WhatsApp per le bomboniere</a>}
 
               <a className="modal-whatsapp-link" href={createWhatsAppLink(selectedProduct)} target="_blank" rel="noreferrer">
                 <MessageCircle size={18} aria-hidden="true" />

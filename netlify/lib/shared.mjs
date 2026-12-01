@@ -2,8 +2,6 @@ import { connectLambda, getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
 import Stripe from "stripe";
 
-export const freeShippingThresholdCents = 8000;
-
 export const catalog = {
   "essenza-pura": {
     title: "Essenza Pura",
@@ -25,10 +23,9 @@ export const catalog = {
     },
   },
   "lettera-floreale": {
-    title: "Lettera Floreale",
+    title: "Essenza Iniziale",
     options: {
-      piccola: { label: "Piccola", priceCents: 1500 },
-      grande: { label: "Grande", priceCents: 4000 },
+      unica: { label: "Unica", priceCents: 3500 },
     },
   },
 };
@@ -89,6 +86,12 @@ export function validateCartItems(items) {
       throwBadRequest("Quantità non valida.");
     }
 
+    const palette = readText(item.palette, 30) || 'neutra';
+    const dedicationType = readText(item.dedicationType, 30) || 'nessuna';
+    const dedication = readText(item.dedication, 600);
+    if (!['neutra', 'rosa', 'salvia', 'azzurra'].includes(palette) || !['nessuna', 'cartoncino', 'vinile'].includes(dedicationType)) throwBadRequest('Personalizzazione non valida.');
+    if (dedicationType !== 'nessuna' && !dedication) throwBadRequest('Inserisci il testo della dedica.');
+
     return {
       productId,
       productTitle: product.title,
@@ -97,6 +100,10 @@ export function validateCartItems(items) {
       unitPriceCents: option.priceCents,
       quantity,
       lineTotalCents: option.priceCents * quantity,
+      palette,
+      dedicationType,
+      dedication,
+      premiumPackaging: item.premiumPackaging === true,
     };
   });
 }
@@ -115,9 +122,14 @@ export function validateCustomer(customerPayload) {
     dedication: readText(customerPayload?.dedication, 600),
     topperTheme: readText(customerPayload?.topperTheme, 180),
     premiumPackaging: Boolean(customerPayload?.premiumPackaging),
+    dedicationType: readText(customerPayload?.dedicationType, 30) || "nessuna",
+    deliveryMethod: readText(customerPayload?.deliveryMethod, 30) || "spedizione",
+    palette: readText(customerPayload?.palette, 30),
   };
 
-  for (const field of ["fullName", "email", "phone", "address", "city", "province", "postalCode"]) {
+  if (!['nessuna', 'cartoncino', 'vinile'].includes(customer.dedicationType) || !['spedizione', 'ritiro'].includes(customer.deliveryMethod)) throwBadRequest('Opzioni non valide.');
+
+  for (const field of ["fullName", "email", "phone", ...(customer.deliveryMethod === 'spedizione' ? ["address", "city", "province", "postalCode"] : [])]) {
     if (!customer[field]) throwBadRequest("Compila tutti i dati obbligatori.");
   }
 
@@ -128,10 +140,12 @@ export function createOrderId() {
   return `AD-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 }
 
-export function getShippingNote(subtotalCents) {
-  return subtotalCents >= freeShippingThresholdCents
-    ? "Spedizione gratuita applicata"
-    : "Spedizione da confermare dopo l'ordine";
+export function calculateCharges(items, customer) {
+  const count = items.reduce((sum, item) => sum + item.quantity, 0);
+  if (count > 3) throwBadRequest('Per più di tre bouquet contattaci su WhatsApp.');
+  const shippingCents = customer.deliveryMethod === 'ritiro' ? 0 : count === 3 ? 1500 : 900;
+  const extrasCents = items.reduce((sum, item) => sum + item.quantity * ((item.premiumPackaging ? 500 : 0) + (item.dedicationType === 'vinile' ? 500 : item.dedicationType === 'cartoncino' ? 300 : 0)), 0);
+  return { shippingCents, extrasCents, shippingNote: customer.deliveryMethod === 'ritiro' ? 'Ritiro a Reggio Calabria' : `Spedizione: ${shippingCents / 100} €` };
 }
 
 export function getRequestOrigin(event) {
@@ -220,6 +234,8 @@ export async function handleStripeEvent(event) {
   const session = event.data.object;
   const orderId = session.client_reference_id ?? session.metadata?.order_id;
   if (!orderId) return;
+
+  if (event.type === "checkout.session.completed" && session.payment_status !== "paid") return;
 
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     await updateOrderStatus(orderId, "Pagato", {

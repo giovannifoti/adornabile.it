@@ -11,7 +11,6 @@ const distDir = path.join(__dirname, "dist");
 const dataDir = process.env.ORDERS_DATA_DIR ? path.resolve(process.env.ORDERS_DATA_DIR) : path.join(__dirname, "data");
 const ordersFile = path.join(dataDir, "orders.json");
 const stripeEventsFile = path.join(dataDir, "stripe-events.json");
-const freeShippingThresholdCents = 8000;
 
 await loadEnvFiles([".env", "prova.env"]);
 
@@ -44,10 +43,9 @@ const catalog = {
     },
   },
   "lettera-floreale": {
-    title: "Lettera Floreale",
+    title: "Essenza Iniziale",
     options: {
-      piccola: { label: "Piccola", priceCents: 1500 },
-      grande: { label: "Grande", priceCents: 4000 },
+      unica: { label: "Unica", priceCents: 3500 },
     },
   },
 };
@@ -168,16 +166,17 @@ async function handleApi(request, response, url) {
     const items = validateCartItems(payload.items);
     const customer = validateCustomer(payload.customer);
     const subtotalCents = items.reduce((total, item) => total + item.lineTotalCents, 0);
+    const charges = calculateCharges(items, customer);
     let order = {
       id: createOrderId(),
       createdAt: new Date().toISOString(),
       items,
       customer,
       subtotalCents,
-      totalCents: subtotalCents,
+      totalCents: subtotalCents + charges.shippingCents + charges.extrasCents,
       status: "In attesa di pagamento",
       paymentProvider: "Pagamento locale",
-      shippingNote: getShippingNote(subtotalCents),
+      shippingNote: charges.shippingNote,
     };
     let checkoutUrl = `/#pagamento?order=${encodeURIComponent(order.id)}`;
     let configured = false;
@@ -191,8 +190,7 @@ async function handleApi(request, response, url) {
           client_reference_id: order.id,
           customer_email: customer.email,
           phone_number_collection: { enabled: true },
-          shipping_address_collection: { allowed_countries: ["IT"] },
-          line_items: items.map((item) => ({
+          line_items: [...items.map((item) => ({
             quantity: item.quantity,
             price_data: {
               currency: "eur",
@@ -202,7 +200,10 @@ async function handleApi(request, response, url) {
                 description: "Creazione artigianale Adornabile in cera profumata.",
               },
             },
-          })),
+          })), ...[
+            { name: 'Spedizione', cents: charges.shippingCents },
+            { name: 'Confezione e dedica', cents: charges.extrasCents },
+          ].filter((line) => line.cents > 0).map((line) => ({ quantity: 1, price_data: { currency: 'eur', unit_amount: line.cents, product_data: { name: line.name } } }))],
           metadata: {
             order_id: order.id,
             customer_name: customer.fullName,
@@ -352,6 +353,12 @@ function validateCartItems(items) {
       throwBadRequest("Quantità non valida.");
     }
 
+    const palette = readText(item.palette, 30) || 'neutra';
+    const dedicationType = readText(item.dedicationType, 30) || 'nessuna';
+    const dedication = readText(item.dedication, 600);
+    if (!['neutra', 'rosa', 'salvia', 'azzurra'].includes(palette) || !['nessuna', 'cartoncino', 'vinile'].includes(dedicationType)) throwBadRequest('Personalizzazione non valida.');
+    if (dedicationType !== 'nessuna' && !dedication) throwBadRequest('Inserisci il testo della dedica.');
+
     return {
       productId: readText(item.productId, 80),
       productTitle: product.title,
@@ -360,6 +367,10 @@ function validateCartItems(items) {
       unitPriceCents: option.priceCents,
       quantity,
       lineTotalCents: option.priceCents * quantity,
+      palette,
+      dedicationType,
+      dedication,
+      premiumPackaging: item.premiumPackaging === true,
     };
   });
 }
@@ -378,9 +389,14 @@ function validateCustomer(customerPayload) {
     dedication: readText(customerPayload?.dedication, 600),
     topperTheme: readText(customerPayload?.topperTheme, 180),
     premiumPackaging: Boolean(customerPayload?.premiumPackaging),
+    dedicationType: readText(customerPayload?.dedicationType, 30) || 'nessuna',
+    deliveryMethod: readText(customerPayload?.deliveryMethod, 30) || 'spedizione',
+    palette: readText(customerPayload?.palette, 30),
   };
 
-  for (const field of ["fullName", "email", "phone", "address", "city", "province", "postalCode"]) {
+  if (!['nessuna', 'cartoncino', 'vinile'].includes(customer.dedicationType) || !['spedizione', 'ritiro'].includes(customer.deliveryMethod)) throwBadRequest('Opzioni non valide.');
+
+  for (const field of ["fullName", "email", "phone", ...(customer.deliveryMethod === 'spedizione' ? ["address", "city", "province", "postalCode"] : [])]) {
     if (!customer[field]) throwBadRequest("Compila tutti i dati obbligatori.");
   }
 
@@ -401,10 +417,12 @@ function createOrderId() {
   return `AD-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 }
 
-function getShippingNote(subtotalCents) {
-  return subtotalCents >= freeShippingThresholdCents
-    ? "Spedizione gratuita applicata"
-    : "Spedizione da confermare dopo l'ordine";
+function calculateCharges(items, customer) {
+  const count = items.reduce((sum, item) => sum + item.quantity, 0);
+  if (count > 3) throwBadRequest('Per più di tre bouquet contattaci su WhatsApp.');
+  const shippingCents = customer.deliveryMethod === 'ritiro' ? 0 : count === 3 ? 1500 : 900;
+  const extrasCents = items.reduce((sum, item) => sum + item.quantity * ((item.premiumPackaging ? 500 : 0) + (item.dedicationType === 'vinile' ? 500 : item.dedicationType === 'cartoncino' ? 300 : 0)), 0);
+  return { shippingCents, extrasCents, shippingNote: customer.deliveryMethod === 'ritiro' ? 'Ritiro a Reggio Calabria' : `Spedizione: ${shippingCents / 100} €` };
 }
 
 async function ensureOrdersFile() {
@@ -465,6 +483,8 @@ async function handleStripeEvent(event) {
   const session = event.data.object;
   const orderId = session.client_reference_id ?? session.metadata?.order_id;
   if (!orderId) return;
+
+  if (event.type === "checkout.session.completed" && session.payment_status !== "paid") return;
 
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     await updateOrderStatus(orderId, "Pagato", {

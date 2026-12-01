@@ -1,0 +1,365 @@
+[
+  {
+    "title": "Bouquet slanciato in cera profumata",
+    "name": "Essenza",
+    "description": "Una composizione alta di fiori in cera profumata, pensata come idea regalo o per decorare la casa. Formato unico. Palette neutro, salvia, azzurro e rosa.",
+    "price": "40 €",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-01.jpg",
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-02.jpg"
+    ]
+  },
+  {
+    "title": "Centrotavola di fiori in cera profumata",
+    "name": "Essenza Pura",
+    "description": "Il centrotavola della collezione, con una composizione ampia e bassa di fiori in cera profumata. Palette neutro, salvia, azzurro e rosa.",
+    "price": "Media 40 €, grande 70 €",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-pura-01.jpg",
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-pura-02.jpg"
+    ]
+  },
+  {
+    "title": "Bouquet in miniatura e bomboniera",
+    "name": "Essenza Petit",
+    "description": "Un piccolo bouquet in cera profumata su vaso rigato stampato in 3D. Si può scegliere come regalo singolo o come bomboniera. Palette neutro, salvia, azzurro e rosa.",
+    "price": "25 € cad. fino a 9 pezzi, 18 € cad. da 10 pezzi",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-petit-01.jpg",
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-petit-02.jpg",
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-petit-03.jpg"
+    ]
+  },
+  {
+    "title": "Bouquet personalizzato per eventi",
+    "name": "Essenza Evento",
+    "description": "Una composizione di fiori in cera profumata realizzata seguendo il tema e i colori dell’evento.",
+    "price": "Da 30 €",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-evento-01.jpg"
+    ]
+  },
+  {
+    "title": "Iniziale con fiori in cera profumata",
+    "name": "Essenza Iniziale",
+    "description": "Una lettera decorata con fiori in cera profumata. Colori e composizione si possono personalizzare per celebrare un nome o un’occasione speciale.",
+    "price": "35 €",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-iniziale-01.jpg"
+    ]
+  },
+  {
+    "title": "Bomboniera con bouquet in vaso a cuore",
+    "name": "Essenza Cuore",
+    "description": "Un piccolo bouquet su vaso a cuore stampato in 3D, con orsetto facoltativo. Palette neutro, salvia, azzurro e rosa.",
+    "price": "10 € cad. fino a 19 pezzi, 8 € cad. da 20 pezzi",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-cuore-01.jpg"
+    ]
+  },
+  {
+    "title": "Bomboniera con bouquet in vaso Bambolina",
+    "name": "Essenza Bambolina",
+    "description": "Un piccolo bouquet su vaso a forma di bambolina stampato in 3D. Palette neutro, salvia, azzurro e rosa.",
+    "price": "25 € cad. fino a 9 pezzi, 18 € cad. da 10 pezzi",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-bambolina-01.jpg"
+    ]
+  },
+  {
+    "title": "Bomboniera con bouquet in vaso arcobaleno",
+    "name": "Essenza Arcobaleno",
+    "description": "Un piccolo bouquet su vaso a forma di arcobaleno stampato in 3D. Palette neutro, salvia, azzurro e rosa.",
+    "price": "10 € cad. fino a 19 pezzi, 8 € cad. da 20 pezzi",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-arcobaleno-01.jpg"
+    ]
+  },
+  {
+    "title": "Candela in vetro con cupola e fiori in cera",
+    "name": "Essenza Cupola",
+    "description": "Candela sotto cupola in vetro, decorata con fiori in cera e completata da etichetta e nappina. Altezza 10 cm, diametro 9 cm.",
+    "colors": "Neutro, Salvia, Azzurro, Rosa, Rosso e Tortora.",
+    "price": "25 € cad. fino a 9 pezzi, 18 € cad. da 10 pezzi",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-cupola-01.jpg"
+    ]
+  },
+  {
+    "title": "Candela in vetro con cupola e dettagli botanici",
+    "name": "Essenza Cupola Botanica",
+    "description": "Candela sotto cupola in vetro, decorata con elementi botanici e completata da etichetta e nappina. Altezza 10 cm, diametro 9 cm.",
+    "colors": "Neutro, Salvia, Azzurro, Rosa, Rosso e Tortora.",
+    "price": "25 € cad. fino a 9 pezzi, 18 € cad. da 10 pezzi",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-cupola-botanica-01.jpg"
+    ]
+  },
+  {
+    "title": "Candela in vetro con fiori in cera",
+    "name": "Essenza Vela",
+    "description": "Candela in vetro con fiori in cera ed etichetta facoltativa. Altezza 6 cm, diametro 8 cm.",
+    "colors": "Neutro, Salvia, Azzurro, Rosa, Rosso e Tortora.",
+    "price": "13 € cad.",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-vela-01.jpg"
+    ]
+  },
+  {
+    "title": "Candela in vetro con elementi botanici",
+    "name": "Essenza Vela Botanica",
+    "description": "Candela in vetro decorata con elementi botanici, disponibile con o senza etichetta. Altezza 6 cm, diametro 8 cm.",
+    "colors": "Neutro, Salvia, Azzurro, Rosa, Rosso e Tortora.",
+    "price": "13 € cad.",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-vela-botanica-01.jpg"
+    ]
+  },
+  {
+    "title": "Candela in vetro lavorato con fiori in cera",
+    "name": "Essenza Scrigno",
+    "description": "Candela in vetro lavorato con coperchio, decorata con fiori in cera. Altezza 9 cm, diametro 6,5 cm.",
+    "colors": "Neutro, Salvia, Azzurro, Rosa, Rosso e Tortora.",
+    "price": "10 € cad.",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-scrigno-01.jpg"
+    ]
+  },
+  {
+    "title": "Candela in vetro lavorato con dettagli botanici",
+    "name": "Essenza Scrigno Botanico",
+    "description": "Candela in vetro lavorato con coperchio, decorata con elementi botanici. Altezza 9 cm, diametro 6,5 cm.",
+    "colors": "Neutro, Salvia, Azzurro, Rosa, Rosso e Tortora.",
+    "price": "10 € cad.",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-scrigno-botanico-01.jpg"
+    ]
+  },
+  {
+    "title": "Piccola candela in vetro con fiore in cera",
+    "name": "Essenza Gemma",
+    "description": "Piccola candela in vetro lavorato, decorata con un fiore in cera. Altezza 3,5 cm, diametro 5 cm.",
+    "colors": "Neutro, Salvia, Azzurro, Rosa, Rosso e Tortora.",
+    "price": "6 € cad.",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-gemma-01.jpg"
+    ]
+  },
+  {
+    "title": "Piccola candela in vetro con elementi botanici",
+    "name": "Essenza Gemma Botanica",
+    "description": "Piccola candela in vetro lavorato, decorata con elementi botanici. Altezza 3,5 cm, diametro 5 cm.",
+    "colors": "Neutro, Salvia, Azzurro, Rosa, Rosso e Tortora.",
+    "price": "6 € cad.",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/essenza-gemma-botanica-01.jpg"
+    ]
+  },
+  {
+    "title": "Saponetta profumata rettangolare",
+    "name": "Saponetta rettangolare",
+    "description": "Saponetta da 8 × 5 cm con decorazioni personalizzabili. Ordine minimo di 10 pezzi.",
+    "price": "6 € con confetti e scatola rigida, 5 € senza confetti, 4,50 € senza confetti e con bustina di organza",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/saponetta-rettangolare-01.jpg"
+    ]
+  },
+  {
+    "title": "Saponetta profumata ovale",
+    "name": "Saponetta ovale",
+    "description": "Saponetta profumata da 2 × 5 cm con decorazioni personalizzabili. Ordine minimo di 10 pezzi.",
+    "price": "5 € con confetti e scatola rigida, 4,50 € senza confetti, 4 € senza confetti e con bustina di organza",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/saponetta-ovale-01.jpg"
+    ]
+  },
+  {
+    "title": "Saponetta profumata a cubo",
+    "name": "Saponetta cubo",
+    "description": "Saponetta da 3,5 × 3,5 cm con decorazioni personalizzabili, proposta in bustina di organza.",
+    "price": "3 € senza confetti, con bustina di organza",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/saponetta-cubo-01.jpg"
+    ]
+  },
+  {
+    "title": "Tavoletta decorativa in cera profumata",
+    "name": "Tart decorata",
+    "description": "Tavoletta in cera profumata in forme assortite. Colori e dettagli personalizzabili. Palette neutro, salvia, rosa e azzurro. Ordine minimo di 10 pezzi.",
+    "price": "6 € con confetti, 5 € senza confetti, 4 € senza confetti e con bustina di organza",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/tart-decorata-01.jpg"
+    ]
+  },
+  {
+    "title": "Scatolina portaconfetti personalizzata",
+    "name": "Scatolina profumata",
+    "description": "Scatolina portaconfetti con grafica e palette realizzate su misura. Ordine minimo di 20 pezzi.",
+    "price": "Da 3,50 € cad.",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/scatolina-profumata-01.jpg"
+    ]
+  },
+  {
+    "title": "Segnaposto personalizzato a tema mare",
+    "name": "Segnaposto tema mare",
+    "description": "Cartoncino con grafica personalizzata, arricchito da un profumatore a tema marino in cera di soia naturale.",
+    "price": "3 € cad.",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/segnaposto-tema-mare-01.jpg"
+    ]
+  },
+  {
+    "title": "Segnaposto personalizzato con fiore profumato",
+    "name": "Segnaposto tema floreale",
+    "description": "Cartoncino con grafica personalizzata e profumatore floreale in cera di soia naturale. Disponibile in diverse misure.",
+    "price": "Da 2,50 € cad.",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/segnaposto-tema-floreale-01.jpg"
+    ]
+  },
+  {
+    "title": "Candela profumata a forma di rosa",
+    "name": "Rosa",
+    "description": "Candela a forma di rosa in cera di oliva profumata, realizzabile in diversi colori. Confezione acquistabile a parte.",
+    "price": "Da 5 €",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/rosa-01.jpg"
+    ]
+  },
+  {
+    "title": "Candela profumata a forma di peonia",
+    "name": "Peonia",
+    "description": "Candela a forma di peonia in cera di oliva profumata, realizzabile in diversi colori. Confezione acquistabile a parte.",
+    "price": "Da 5 €",
+    "images": [
+      "/assets/new-catalog/Catalogo_2026_2027/peonia-01.jpg"
+    ]
+  },
+  {
+    "title": "Confezione avorio per bomboniere",
+    "name": "Scatola Avorio",
+    "description": "Scatola classica in formato adatto alla bomboniera, con tag personalizzato, nastro di raso e tre confetti.",
+    "price": "Inclusa. Fiori decorativi +0,30 € cad., nastro in chiffon +0,50 € cad.",
+    "images": [
+      "/assets/new-catalog/Confezioni_e_dediche/scatola-avorio-01.jpg"
+    ]
+  },
+  {
+    "title": "Confezione kraft per bomboniere",
+    "name": "Scatola Rustica",
+    "description": "Scatola in carta kraft ruvida, con tag personalizzato, nastro di raso e tre confetti. Il formato si adatta alla bomboniera.",
+    "price": "Inclusa. Fiori decorativi +0,30 € cad., nastro in chiffon +0,50 € cad.",
+    "images": [
+      "/assets/new-catalog/Confezioni_e_dediche/scatola-rustica-01.jpg"
+    ]
+  },
+  {
+    "title": "Confezione protettiva per bouquet",
+    "name": "Imballaggio Standard",
+    "description": "Imballaggio per proteggere il bouquet durante il trasporto, con cartoncino con consigli d’uso.",
+    "price": "Incluso con ogni bouquet",
+    "images": [
+      "/assets/new-catalog/Confezioni_e_dediche/imballaggio-standard-01.jpg"
+    ]
+  },
+  {
+    "title": "Scatola regalo rigida per bouquet",
+    "name": "Confezione Premium",
+    "description": "Scatola rigida con bouquet imballato e cartoncino con consigli d’uso.",
+    "price": "5 €",
+    "images": [
+      "/assets/new-catalog/Confezioni_e_dediche/confezione-premium-01.jpg"
+    ]
+  },
+  {
+    "title": "Dedica personalizzata per bouquet",
+    "name": "Dedica",
+    "description": "Un messaggio personale applicato in vinile sulla scatola oppure stampato su un cartoncino rigido.",
+    "price": "Vinile 5 €, cartoncino 3 €",
+    "images": [
+      "/assets/new-catalog/Confezioni_e_dediche/dedica-01.jpg"
+    ]
+  },
+  {
+    "title": "Bouquet natalizio in cera profumata",
+    "name": "Essenza Natale",
+    "description": "Bouquet di fiori in cera profumata in vaso rigato, con decorazioni natalizie. Si può regalare o usare per decorare la casa durante le feste. Foto esemplificativa.",
+    "price": "40 €",
+    "images": [
+      "/assets/new-catalog/Natale_2026/essenza-natale-01.jpg"
+    ]
+  },
+  {
+    "title": "Centrotavola natalizio in cera profumata",
+    "name": "Essenza Pura Natale",
+    "description": "Composizione di fiori in cera profumata con dettagli natalizi, in vaso basso rigato. Pensata per la tavola delle feste o come idea regalo. Foto esemplificativa.",
+    "price": "35 €",
+    "images": [
+      "/assets/new-catalog/Natale_2026/essenza-pura-natale-01.jpg"
+    ]
+  },
+  {
+    "title": "Mini bouquet natalizio in cera profumata",
+    "name": "Essenza Petit Natale",
+    "description": "La composizione più piccola della collezione natalizia, con fiori in cera profumata e decorazioni delle feste su mini vaso rigato. Foto esemplificativa.",
+    "price": "25 €",
+    "images": [
+      "/assets/new-catalog/Natale_2026/essenza-petit-natale-01.jpg"
+    ]
+  },
+  {
+    "title": "Candela profumata in barattolo con casetta",
+    "name": "Favola di Natale",
+    "description": "Candela artigianale profumata in barattolo di vetro con tappo in sughero, decorata con una casetta natalizia e piccoli dettagli in cera. Foto esemplificativa.",
+    "price": "25 €",
+    "images": [
+      "/assets/new-catalog/Natale_2026/favola-di-natale-01.jpg"
+    ]
+  },
+  {
+    "title": "Casetta natalizia 3D con decorazioni profumate",
+    "name": "Casetta dei Desideri",
+    "description": "Piccola casetta stampata in 3D con uno gnomo e un fiocco di neve in cera profumata. Si può riutilizzare come decorazione natalizia.",
+    "price": "25 €",
+    "images": [
+      "/assets/new-catalog/Natale_2026/casetta-dei-desideri-01.jpg"
+    ]
+  },
+  {
+    "title": "Sfere natalizie 3D con sorpresa in cera profumata",
+    "name": "Sfere Adornabile",
+    "description": "Sfere stampate in 3D con uno gnomo o un fiocco di neve in cera profumata. Da regalare o appendere all’albero. Colori bordeaux, blu notte e bianco.",
+    "price": "16,90 €",
+    "images": [
+      "/assets/new-catalog/Natale_2026/sfere-adornabile-01.jpg"
+    ]
+  },
+  {
+    "title": "Candele decorative natalizie in cera profumata",
+    "name": "Incanti di Cera",
+    "description": "Candele artigianali in cera profumata ispirate ai simboli del Natale, da regalare o usare come decorazione.",
+    "price": "Da 6 a 15 €",
+    "images": [
+      "/assets/new-catalog/Natale_2026/incanti-di-cera-01.jpg"
+    ]
+  },
+  {
+    "title": "Saponette artigianali natalizie",
+    "name": "Saponi di Natale",
+    "description": "Saponette ovali o rettangolari con dettagli botanici e decorazioni natalizie, da regalare durante le feste.",
+    "price": "Ovale 5 €, rettangolare 6 €",
+    "images": [
+      "/assets/new-catalog/Natale_2026/saponi-di-natale-01.jpg"
+    ]
+  },
+  {
+    "title": "Decorazioni profumate per armadi, cassetti e albero",
+    "name": "Profumatori di Natale",
+    "description": "Decorazioni artigianali in cera profumata con dettagli natalizi. Si possono usare per profumare armadi e cassetti o appendere all’albero.",
+    "price": "5 €",
+    "images": [
+      "/assets/new-catalog/Natale_2026/profumatori-di-natale-01.jpg"
+    ]
+  }
+]
