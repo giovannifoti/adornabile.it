@@ -41,6 +41,15 @@ function catalogImageDimensions(src: string) {
   return { width, height };
 }
 
+const catalogCoverFiles: Partial<Record<string, string>> = {
+  essenza: "essenza-01.jpg",
+  "essenza-pura": "essenza-pura-01.jpg",
+  "essenza-petit": "essenza-petit-01.jpg",
+  "saponetta-cubo": "saponetta-cubo-01.jpg",
+  "saponetta-ovale": "saponetta-ovale-01.jpg",
+  rosa: "rosa-01.jpg",
+};
+
 type Category = (typeof categories)[number];
 type AppView = "shop" | "checkout" | "payment" | "success" | "admin";
 
@@ -70,6 +79,7 @@ type Product = {
   variants: string;
   note: string;
   images: string[];
+  cover: string;
   video?: string;
   accent: string;
   options: ProductOption[];
@@ -205,7 +215,9 @@ const products: Product[] = catalogData.slice(0, 25).map((entry, index) => {
   const slug = entry.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
   const id = slug === "essenza-iniziale" ? "lettera-floreale" : slug;
   const options = id === "essenza-pura" ? [{ id: "media", label: "Media", priceCents: 4000 }, { id: "grande", label: "Grande", priceCents: 7000 }] : [{ id: "unica", label: "Unica", priceCents: id === "essenza" ? 4000 : id === "essenza-petit" ? 2500 : id === "lettera-floreale" ? 3500 : 0 }];
-  return { id, title: entry.name, category, price: entry.price, description: entry.description, detail: entry.title, benefits: ["Realizzato a mano", ...(category === "Bouquet" ? ["Cera profumata"] : ["Personalizzabile"])], variants: entry.colors || "Palette neutra, salvia, azzurra e rosa.", note: entry.price, images: entry.images, accent: "#9baa91", options };
+  const coverFile = catalogCoverFiles[id];
+  const cover = coverFile ? `/assets/catalog-covers/${coverFile}` : entry.images[0];
+  return { id, title: entry.name, category, price: entry.price, description: entry.description, detail: entry.title, benefits: ["Realizzato a mano", ...(category === "Bouquet" ? ["Cera profumata"] : ["Personalizzabile"])], variants: entry.colors || "Palette neutra, salvia, azzurra e rosa.", note: entry.price, images: entry.images, cover, accent: "#9baa91", options };
 });
 
 const isDirectPurchase = (product: Product) => ["essenza", "essenza-pura", "essenza-petit", "lettera-floreale"].includes(product.id);
@@ -666,10 +678,9 @@ export default function App() {
           <div className="catalog-grid">
             {filteredProducts.map((product) => (
               <article className="product-card" key={product.id}>
-                <div className="product-media">
+                <div className="product-media" data-product={product.id}>
                   <img
-                    src={product.images[0]}
-                    {...catalogImageDimensions(product.images[0])}
+                    src={product.cover}
                     alt={product.title}
                     loading="lazy"
                     decoding="async"

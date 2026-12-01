@@ -428,13 +428,14 @@ img {
 .catalog-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
   gap: 28px 24px;
   width: min(1180px, 100%);
   margin: 0 auto;
 }
 
 .product-card {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -452,9 +453,31 @@ img {
   transform: translateY(-2px);
 }
 
+.product-media {
+  position: relative;
+  flex: none;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
 .product-media img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-media[data-product="saponetta-rettangolare"] img {
+  transform: scale(1.08);
+}
+
+.product-media[data-product="scatolina-profumata"] img {
+  object-position: center 62%;
+}
+
+.product-media[data-product="tart-decorata"] img {
+  object-position: 43% center;
 }
 
 .product-category {
@@ -487,6 +510,7 @@ img {
 
 .product-info {
   display: flex;
+  flex: 1;
   flex-direction: column;
   min-height: 398px;
   padding: 22px;
